@@ -8,6 +8,7 @@ import com.bank.dao.User;
 import com.bank.forms.TransferForm;
 import com.bank.util.CsrfUtil;
 import com.bank.util.DBUtil;
+import com.bank.util.EmailService;
 import org.apache.struts.action.Action;
 import org.apache.struts.action.ActionForm;
 import org.apache.struts.action.ActionForward;
@@ -115,6 +116,17 @@ public class TransferAction extends Action {
         auditLogDAO.log("TRANSFER", user.getId(),
                 "Transfer of " + amount + " from account " + fromAccount.getAccountNumber() +
                 " to " + toAccountNumber, request.getRemoteAddr());
+
+        // Fire-and-forget email notification (Issue #7)
+        final BigDecimal finalAmount = amount;
+        final String finalToAccountNumber = toAccountNumber;
+        final String senderEmail = user.getEmail();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                EmailService.sendTransferConfirmation(senderEmail, finalAmount, finalToAccountNumber);
+            }
+        }).start();
 
         request.setAttribute("amount", amount);
         request.setAttribute("toAccountNumber", toAccountNumber);
