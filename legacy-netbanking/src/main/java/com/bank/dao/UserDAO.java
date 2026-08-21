@@ -52,6 +52,16 @@ public class UserDAO {
         } finally { close(rs, stmt, conn); }
     }
 
+    public int count() throws SQLException {
+        Connection conn = null; PreparedStatement stmt = null; ResultSet rs = null;
+        try {
+            conn = DBUtil.getConnection();
+            stmt = conn.prepareStatement("SELECT COUNT(*) FROM USERS");
+            rs = stmt.executeQuery();
+            return rs.next() ? rs.getInt(1) : 0;
+        } finally { close(rs, stmt, conn); }
+    }
+
     public void create(String username, String password, String role) throws SQLException {
         Connection conn = null; PreparedStatement stmt = null;
         try {

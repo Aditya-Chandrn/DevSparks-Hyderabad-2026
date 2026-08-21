@@ -86,6 +86,16 @@ public class AccountDAO {
         }
     }
 
+    public java.math.BigDecimal totalBalance() throws SQLException {
+        Connection conn = null; PreparedStatement stmt = null; ResultSet rs = null;
+        try {
+            conn = DBUtil.getConnection();
+            stmt = conn.prepareStatement("SELECT COALESCE(SUM(balance), 0) FROM ACCOUNTS");
+            rs = stmt.executeQuery();
+            return rs.next() ? rs.getBigDecimal(1) : java.math.BigDecimal.ZERO;
+        } finally { close(rs, stmt, conn); }
+    }
+
     public void create(int userId, String accountNumber, java.math.BigDecimal balance) throws SQLException {
         Connection conn = null; PreparedStatement stmt = null;
         try {

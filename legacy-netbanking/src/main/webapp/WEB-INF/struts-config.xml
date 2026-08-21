@@ -65,6 +65,10 @@
         </action>
         <action path="/statementPdf" type="com.bank.actions.StatementPdfAction" scope="request">
         </action>
+        <action path="/adminDashboard" type="com.bank.actions.AdminDashboardAction" scope="request">
+            <forward name="success" path="/admin/dashboard.jsp" redirect="false"/>
+            <forward name="login" path="/login.jsp" redirect="true"/>
+        </action>
     </action-mappings>
 
     <message-resources parameter="ApplicationResources"/>

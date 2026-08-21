@@ -10,6 +10,7 @@
 <div class="content">
     <h2>Admin - Manage Users</h2>
     <p>
+        <a href="<%= ctx %>/adminDashboard.do">Dashboard</a> |
         <a href="<%= ctx %>/adminUsers.do">Users</a> |
         <a href="<%= ctx %>/adminAccounts.do">Accounts</a> |
         <a href="<%= ctx %>/adminAuditLog.do">Audit Log</a>

@@ -113,6 +113,71 @@ public class TransactionDAO {
     }
 
     /**
+     * Counts transactions created in the last {@code days} days (Issue #5).
+     */
+    public int countRecent(int days) throws SQLException {
+        Connection conn = null; PreparedStatement stmt = null; ResultSet rs = null;
+        try {
+            conn = DBUtil.getConnection();
+            stmt = conn.prepareStatement(
+                    "SELECT COUNT(*) FROM TRANSACTIONS WHERE timestamp >= datetime('now', ? || ' days')");
+            stmt.setString(1, "-" + days);
+            rs = stmt.executeQuery();
+            return rs.next() ? rs.getInt(1) : 0;
+        } finally {
+            if (rs != null) try { rs.close(); } catch (SQLException e) {}
+            if (stmt != null) try { stmt.close(); } catch (SQLException e) {}
+            DBUtil.closeQuietly(conn);
+        }
+    }
+
+    /**
+     * Sums transfer amounts in the last {@code days} days (Issue #5).
+     */
+    public java.math.BigDecimal volumeRecent(int days) throws SQLException {
+        Connection conn = null; PreparedStatement stmt = null; ResultSet rs = null;
+        try {
+            conn = DBUtil.getConnection();
+            stmt = conn.prepareStatement(
+                    "SELECT COALESCE(SUM(amount), 0) FROM TRANSACTIONS WHERE timestamp >= datetime('now', ? || ' days')");
+            stmt.setString(1, "-" + days);
+            rs = stmt.executeQuery();
+            return rs.next() ? rs.getBigDecimal(1) : java.math.BigDecimal.ZERO;
+        } finally {
+            if (rs != null) try { rs.close(); } catch (SQLException e) {}
+            if (stmt != null) try { stmt.close(); } catch (SQLException e) {}
+            DBUtil.closeQuietly(conn);
+        }
+    }
+
+    /**
+     * Returns a list of (date_str, daily_total) for the last {@code days} days (Issue #5).
+     * Each entry is a String[2]: index 0 = date label (YYYY-MM-DD), index 1 = total amount.
+     */
+    public java.util.List<String[]> dailyVolume(int days) throws SQLException {
+        Connection conn = null; PreparedStatement stmt = null; ResultSet rs = null;
+        java.util.List<String[]> list = new java.util.ArrayList<String[]>();
+        try {
+            conn = DBUtil.getConnection();
+            stmt = conn.prepareStatement(
+                    "SELECT date(timestamp) as day, COALESCE(SUM(amount), 0) as total " +
+                    "FROM TRANSACTIONS " +
+                    "WHERE timestamp >= datetime('now', ? || ' days') " +
+                    "GROUP BY day ORDER BY day ASC");
+            stmt.setString(1, "-" + days);
+            rs = stmt.executeQuery();
+            while (rs.next()) {
+                list.add(new String[]{rs.getString("day"), rs.getString("total")});
+            }
+            return list;
+        } finally {
+            if (rs != null) try { rs.close(); } catch (SQLException e) {}
+            if (stmt != null) try { stmt.close(); } catch (SQLException e) {}
+            DBUtil.closeQuietly(conn);
+        }
+    }
+
+    /**
      * Returns the total number of transactions involving the given account (for pagination).
      */
     public int countByAccountId(int accountId) throws SQLException {
