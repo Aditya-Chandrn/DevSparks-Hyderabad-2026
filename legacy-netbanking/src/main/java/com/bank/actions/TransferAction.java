@@ -2,6 +2,7 @@ package com.bank.actions;
 
 import com.bank.dao.Account;
 import com.bank.dao.AccountDAO;
+import com.bank.dao.AuditLogDAO;
 import com.bank.dao.TransactionDAO;
 import com.bank.dao.User;
 import com.bank.forms.TransferForm;
@@ -24,6 +25,8 @@ import java.util.List;
  * Struts Action - business logic for fund transfer inline.
  */
 public class TransferAction extends Action {
+
+    private final AuditLogDAO auditLogDAO = new AuditLogDAO();
 
     @Override
     public ActionForward execute(ActionMapping mapping, ActionForm form,
@@ -108,6 +111,10 @@ public class TransferAction extends Action {
             request.setAttribute("error", "Transfer failed. Please try again.");
             return loadFormAndForward(mapping, request, user, "failure");
         }
+
+        auditLogDAO.log("TRANSFER", user.getId(),
+                "Transfer of " + amount + " from account " + fromAccount.getAccountNumber() +
+                " to " + toAccountNumber, request.getRemoteAddr());
 
         request.setAttribute("amount", amount);
         request.setAttribute("toAccountNumber", toAccountNumber);
