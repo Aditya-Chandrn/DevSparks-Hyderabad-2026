@@ -6,6 +6,7 @@ import com.bank.dao.TransactionDAO;
 import com.bank.dao.User;
 import com.bank.forms.TransferForm;
 import com.bank.util.CsrfUtil;
+import com.bank.util.DBUtil;
 import org.apache.struts.action.Action;
 import org.apache.struts.action.ActionForm;
 import org.apache.struts.action.ActionForward;
@@ -15,6 +16,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import java.math.BigDecimal;
+import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 
