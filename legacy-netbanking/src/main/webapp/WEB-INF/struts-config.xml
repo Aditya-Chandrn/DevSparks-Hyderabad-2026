@@ -63,6 +63,8 @@
             <forward name="success" path="/admin/auditLog.jsp" redirect="false"/>
             <forward name="login" path="/login.jsp" redirect="true"/>
         </action>
+        <action path="/statementPdf" type="com.bank.actions.StatementPdfAction" scope="request">
+        </action>
     </action-mappings>
 
     <message-resources parameter="ApplicationResources"/>

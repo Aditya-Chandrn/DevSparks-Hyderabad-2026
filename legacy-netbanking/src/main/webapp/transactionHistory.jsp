@@ -54,6 +54,10 @@
         </tr>
     <% } %>
     </table>
+    <%-- Download statement --%>
+    <% if (selectedAccountId != null) { %>
+    <p><a href="<%= ctx %>/statementPdf.do?accountId=<%= selectedAccountId %>">&#128196; Download Statement (PDF)</a></p>
+    <% } %>
     <%-- Pagination controls --%>
     <% if (selectedAccountId != null) { %>
     <div class="pagination" style="margin-top:10px;">
